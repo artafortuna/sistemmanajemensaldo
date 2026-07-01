@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arta Fortuna - Saldo Pelanggan</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <img id="app-logo" src="" alt="Logo" class="logo">
+            <h1 id="app-name">Manajemen Saldo</h1>
+        </div>
+        <div class="header-right">
+            <span id="realtime-date">Memuat...</span>
+            <button id="theme-toggle" class="icon-btn">🌙</button>
+        </div>
+    </header>
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            ✦ Selamat datang di Sistem Data Saldo Pelanggan Arta Fortuna! ✦ Kelola Deposit dan Penarikan dengan aman, cepat, dan akurat ✦ Data Anda tersimpan aman secara lokal ✦ Powered by Arta Fortuna ✦
+        </div>
+    </div>
+
+    <main>
+        <section id="page-dashboard" class="page active">
+            
+            <div class="dashboard-header">
+                <h2 class="section-title">📊 Rekapitulasi Saldo</h2>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-name" placeholder="Cari nama pelanggan..." onkeyup="filterDashboard()">
+                </div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card info-card">
+                    <h3>Total Deposit (Masuk)</h3>
+                    <p id="dash-deposit" class="amount text-green">Rp 0</p>
+                    <small>Akumulasi seluruh dana masuk</small>
+                </div>
+                <div class="card info-card">
+                    <h3>Total Penarikan (Keluar)</h3>
+                    <p id="dash-penarikan" class="amount text-red">Rp 0</p>
+                    <small>Akumulasi seluruh dana keluar</small>
+                </div>
+                <div class="card info-card card-highlight">
+                    <h3>Total Saldo Aktif</h3>
+                    <p id="dash-saldo" class="amount text-blue">Rp 0</p>
+                    <small>Sisa dana tersimpan saat ini</small>
+                </div>
+            </div>
+
+            <div id="individu-container" style="display: none;">
+                <h3 id="individu-title">Nama Pelanggan</h3>
+                <div class="table-individu-wrapper">
+                    <table class="table-individu">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Debit</th>
+                                <th>Kredit</th>
+                                <th>Saldo</th>
+                                <th>Ket</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-individu"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <section id="page-transaksi" class="page">
+            <h2 class="section-title">💳 Riwayat Deposit & Penarikan</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>Nama Pelanggan</th>
+                            <th>Jenis Transaksi</th>
+                            <th>Keterangan</th>
+                            <th>Jumlah (Rp)</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-transaksi"></tbody>
+                </table>
+            </div>
+            <button class="fab" onclick="openModal('modal-transaksi')">+</button>
+        </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchPage('page-dashboard', this)">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Beranda</span>
+        </button>
+        <button class="nav-item" onclick="switchPage('page-transaksi', this)">
+            <span class="nav-icon">💳</span>
+            <span class="nav-text">Data Saldo</span>
+        </button>
+    </nav>
+
+    <footer>&copy; 2026 Sistem Manajemen Saldo. Hak Cipta Dilindungi. Powered by Arta Fortuna.</footer>
+
+    <div id="modal-transaksi" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-transaksi-title">Tambah Data Saldo</h3>
+            <form id="form-transaksi">
+                <input type="hidden" id="trx-id">
+                <div class="input-group">
+                    <label>Tanggal</label>
+                    <input type="date" id="trx-tanggal" required>
+                </div>
+                <div class="input-group">
+                    <label>Nama Pelanggan</label>
+                    <input type="text" id="trx-nama" required placeholder="Contoh: Budi Santoso">
+                </div>
+                <div class="input-group">
+                    <label>Jenis Transaksi</label>
+                    <select id="trx-jenis" required>
+                        <option value="Deposit">🟢 Deposit (Uang Masuk / Debit)</option>
+                        <option value="Penarikan">🔴 Penarikan (Uang Keluar / Kredit)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Keterangan</label>
+                    <input type="text" id="trx-ket" required placeholder="Contoh: Top up mingguan / Tarik tunai">
+                </div>
+                <div class="input-group">
+                    <label>Jumlah (Rp)</label>
+                    <input type="number" id="trx-jumlah" required min="1" placeholder="0">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal('modal-transaksi')">Batal</button>
+                    <button type="submit" class="btn-save">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-confirm" class="modal">
+        <div class="modal-content text-center">
+            <div class="confirm-icon">⚠️</div>
+            <h3 style="color: var(--text-main); margin-bottom: 5px;">Konfirmasi Hapus</h3>
+            <p id="confirm-msg" style="margin-bottom: 25px; color: var(--text-muted); font-size: 0.9rem;">Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal('modal-confirm')">Batal</button>
+                <button type="button" class="btn-del" onclick="executeConfirm()">Ya, Hapus Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-alert" class="modal">
+        <div class="modal-content text-center">
+            <div class="confirm-icon" style="color: var(--green);">✅</div>
+            <h3 style="color: var(--text-main); margin-bottom: 5px;">Berhasil</h3>
+            <p id="alert-msg" style="margin-bottom: 25px; color: var(--text-muted); font-size: 0.9rem;">Data berhasil disimpan!</p>
+            <div class="modal-actions" style="justify-content: center;">
+                <button type="button" class="btn-save" style="width: 100%;" onclick="closeModal('modal-alert')">Oke, Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

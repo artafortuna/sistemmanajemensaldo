@@ -1,0 +1,277 @@
+// --- KONFIGURASI APLIKASI ---
+// Masukkan URL Logo Arta Fortuna Anda di sini
+const LOGO_URL = "https://cdn-icons-png.flaticon.com/512/3135/3135679.png"; 
+document.getElementById('app-logo').src = LOGO_URL;
+
+// --- JAM REAL-TIME (HARI, DD-MM-YYYY) ---
+function updateClock() {
+    const now = new Date();
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const d = String(now.getDate()).padStart(2, '0');
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const y = now.getFullYear();
+    document.getElementById('realtime-date').innerText = `${days[now.getDay()]}, ${d}-${m}-${y} | ${now.toLocaleTimeString('id-ID')}`;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// --- TOGGLE DARK/LIGHT MODE ---
+const themeBtn = document.getElementById('theme-toggle');
+if(localStorage.getItem('theme') === 'dark') { 
+    document.body.classList.add('dark-mode'); 
+    themeBtn.innerText = '☀️'; 
+}
+themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    themeBtn.innerText = isDark ? '☀️' : '🌙';
+});
+
+// --- HELPER FORMAT ---
+const formatRupiah = (number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+const formatTanggal = (tanggal) => {
+    if (!tanggal) return '-';
+    const [tahun, bulan, hari] = tanggal.split('-');
+    return `${hari}/${bulan}/${tahun}`;
+};
+// Format Angka Tanpa "Rp" khusus untuk tabel di HP agar menghemat tempat
+const formatAngkaMobile = (num) => num === 0 ? '-' : new Intl.NumberFormat('id-ID').format(num);
+
+// --- NAVIGASI ANTAR HALAMAN ---
+function switchPage(pageId, btnElement) {
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(pageId).classList.add('active');
+    btnElement.classList.add('active');
+    
+    // Sembunyikan FAB di Dashboard, Tampilkan di Data Saldo
+    const fab = document.querySelector('.fab');
+    if(pageId === 'page-transaksi') {
+        fab.style.display = 'flex';
+    } else {
+        fab.style.display = 'none';
+    }
+}
+document.querySelector('.fab').style.display = 'none'; // Sembunyikan di awal (Dashboard)
+
+// --- DATABASE (INDEXED DB) ---
+const dbName = "ArtaFortunaDB"; 
+let db;
+const initDB = () => new Promise((resolve, reject) => {
+    const request = indexedDB.open(dbName, 3); 
+    request.onupgradeneeded = (e) => {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains('transaksi')) {
+            db.createObjectStore('transaksi', { keyPath: 'id' });
+        }
+    };
+    request.onsuccess = (e) => { db = e.target.result; resolve(); };
+    request.onerror = (e) => reject(e.target.error);
+});
+
+const dbOp = {
+    getAll: () => new Promise(res => { 
+        const req = db.transaction('transaksi', 'readonly').objectStore('transaksi').getAll(); 
+        req.onsuccess = () => res(req.result || []); 
+    }),
+    put: (data) => new Promise(res => { 
+        const tx = db.transaction('transaksi', 'readwrite').objectStore('transaksi').put(data); 
+        tx.onsuccess = () => res(); 
+    }),
+    delete: (id) => new Promise(res => { 
+        const tx = db.transaction('transaksi', 'readwrite').objectStore('transaksi').delete(id); 
+        tx.onsuccess = () => res(); 
+    })
+};
+
+// --- MODAL CONTROLLER (UI / UX PREMIUM) ---
+const openModal = (id) => document.getElementById(id).classList.add('show');
+const closeModal = (id) => { 
+    document.getElementById(id).classList.remove('show'); 
+    const form = document.getElementById('form-' + id.split('-')[1]);
+    if (form) form.reset(); 
+    
+    if (id === 'modal-transaksi') {
+        document.getElementById('trx-id').value = '';
+        document.getElementById('modal-transaksi-title').innerText = 'Tambah Data Saldo';
+    }
+};
+
+// --- CUSTOM POPUP (ALERT & CONFIRM) ---
+let confirmActionCallback = null;
+function showCustomAlert(message) {
+    document.getElementById('alert-msg').innerText = message;
+    openModal('modal-alert');
+}
+function showCustomConfirm(message, callback) {
+    document.getElementById('confirm-msg').innerText = message;
+    confirmActionCallback = callback;
+    openModal('modal-confirm');
+}
+function executeConfirm() {
+    if (confirmActionCallback) confirmActionCallback();
+    closeModal('modal-confirm');
+}
+
+// --- SUBMIT DATA (TAMBAH / EDIT) ---
+document.getElementById('form-transaksi').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const idInput = document.getElementById('trx-id').value;
+    
+    const data = {
+        id: idInput ? idInput : Date.now().toString(),
+        tanggal: document.getElementById('trx-tanggal').value,
+        nama: document.getElementById('trx-nama').value,
+        jenis: document.getElementById('trx-jenis').value,
+        ket: document.getElementById('trx-ket').value,
+        jumlah: parseInt(document.getElementById('trx-jumlah').value)
+    };
+
+    await dbOp.put(data); 
+    closeModal('modal-transaksi'); 
+    showCustomAlert("Data riwayat saldo berhasil disimpan ke sistem!");
+    loadData();
+});
+
+// --- EDIT & HAPUS DATA ---
+async function editData(id) {
+    const item = (await dbOp.getAll()).find(d => d.id === id); 
+    if(!item) return;
+    
+    document.getElementById('trx-id').value = item.id;
+    document.getElementById('trx-tanggal').value = item.tanggal;
+    document.getElementById('trx-nama').value = item.nama;
+    document.getElementById('trx-jenis').value = item.jenis;
+    document.getElementById('trx-ket').value = item.ket;
+    document.getElementById('trx-jumlah').value = item.jumlah;
+    
+    document.getElementById('modal-transaksi-title').innerText = "Edit Data Saldo"; 
+    openModal('modal-transaksi');
+}
+
+function deleteData(id) { 
+    showCustomConfirm("Menghapus data ini akan mengubah kalkulasi Total Saldo. Apakah Anda yakin ingin melanjutkan?", async () => {
+        await dbOp.delete(id); 
+        loadData();
+    });
+}
+
+// --- FUNGSI FILTER & KALKULASI DASHBOARD (DENGAN BUKU BESAR INDIVIDU) ---
+async function filterDashboard() {
+    const query = document.getElementById('search-name').value.toLowerCase().trim();
+    const data = await dbOp.getAll();
+    
+    let totalDeposit = 0;
+    let totalPenarikan = 0;
+    let riwayatIndividu = []; // Array khusus untuk menyimpan data pencarian orang
+
+    data.forEach(d => { 
+        if (d.nama.toLowerCase().includes(query)) { 
+            if (d.jenis === 'Deposit') {
+                totalDeposit += d.jumlah;
+            } else {
+                totalPenarikan += d.jumlah;
+            }
+            
+            // Masukkan data ke array jika kolom pencarian tidak kosong
+            if (query !== "") {
+                riwayatIndividu.push(d);
+            }
+        } 
+    });
+
+    const saldoAktif = totalDeposit - totalPenarikan;
+
+    // Tampilkan di Kartu Dashboard
+    document.getElementById('dash-deposit').innerText = formatRupiah(totalDeposit); 
+    document.getElementById('dash-penarikan').innerText = formatRupiah(totalPenarikan); 
+    document.getElementById('dash-saldo').innerText = formatRupiah(saldoAktif);
+
+    // ==========================================
+    // LOGIKA RENDER BUKU BESAR INDIVIDU
+    // ==========================================
+    const wadahIndividu = document.getElementById('individu-container');
+    const tbodyIndividu = document.getElementById('tbody-individu');
+
+    if (query !== "" && riwayatIndividu.length > 0) {
+        document.getElementById('individu-title').innerText = `Buku Besar: ${riwayatIndividu[0].nama}`;
+        
+        // Urutkan data berdasarkan tanggal dari yg Paling Lama ke Paling Baru
+        riwayatIndividu.sort((a, b) => {
+            const dateA = new Date(a.tanggal).getTime();
+            const dateB = new Date(b.tanggal).getTime();
+            if (dateA === dateB) return parseInt(a.id) - parseInt(b.id); 
+            return dateA - dateB;
+        });
+
+        let saldoBerjalan = 0;
+        
+        tbodyIndividu.innerHTML = riwayatIndividu.map(d => {
+            let debit = 0;
+            let kredit = 0;
+
+            // Logika Akuntansi (Aset Pribadi):
+            // - Deposit Masuk = DEBIT (Menambah Saldo, warna Hijau)
+            // - Penarikan Keluar = KREDIT (Mengurangi Saldo, warna Merah)
+            if (d.jenis === 'Deposit') {
+                debit = d.jumlah;
+                saldoBerjalan += debit;
+            } else {
+                kredit = d.jumlah;
+                saldoBerjalan -= kredit;
+            }
+
+            return `
+                <tr>
+                    <td>${formatTanggal(d.tanggal)}</td>
+                    <td style="color: var(--green);">${formatAngkaMobile(debit)}</td>
+                    <td style="color: var(--red);">${formatAngkaMobile(kredit)}</td>
+                    <td style="color: var(--blue);">${formatAngkaMobile(saldoBerjalan)}</td>
+                    <td>${d.ket}</td>
+                </tr>
+            `;
+        }).join('');
+
+        wadahIndividu.style.display = 'block';
+
+    } else {
+        wadahIndividu.style.display = 'none';
+        tbodyIndividu.innerHTML = '';
+    }
+}
+
+// --- RENDER TABEL & INISIALISASI ---
+const getBadge = (jenis) => {
+    return jenis === 'Deposit' 
+        ? `<span class="badge deposit">🟢 Deposit</span>` 
+        : `<span class="badge penarikan">🔴 Penarikan</span>`;
+};
+
+async function loadData() {
+    const dataTransaksi = await dbOp.getAll();
+    
+    document.getElementById('tbody-transaksi').innerHTML = dataTransaksi.map((d, i) => `
+        <tr>
+            <td>${i + 1}</td>
+            <td>${formatTanggal(d.tanggal)}</td>
+            <td style="font-weight: 600;">${d.nama}</td>
+            <td>${getBadge(d.jenis)}</td>
+            <td>${d.ket}</td>
+            <td style="color: ${d.jenis === 'Deposit' ? 'var(--green)' : 'var(--red)'}; font-weight: 600;">
+                ${d.jenis === 'Deposit' ? '+' : '-'} ${formatRupiah(d.jumlah)}
+            </td>
+            <td>
+                <button class="btn-action btn-edit" onclick="editData('${d.id}')">✏️ Edit</button> 
+                <button class="btn-action btn-del" onclick="deleteData('${d.id}')">🗑️ Hapus</button>
+            </td>
+        </tr>
+    `).join('');
+
+    filterDashboard(); 
+}
+
+window.onload = async () => { 
+    await initDB(); 
+    loadData(); 
+};
