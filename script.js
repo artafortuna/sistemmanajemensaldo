@@ -275,3 +275,37 @@ window.onload = async () => {
     await initDB(); 
     loadData(); 
 };
+
+// --- FITUR DOWNLOAD BUKU BESAR (JPG HD) ---
+function downloadBukuBesar() {
+    const container = document.getElementById('individu-container');
+    const downloadBtn = container.querySelector('button'); 
+    const originalShadow = container.style.boxShadow;
+    
+    // Sembunyikan tombol download sementara agar tidak ikut terfoto
+    if (downloadBtn) downloadBtn.style.display = 'none';
+    container.style.boxShadow = 'none'; // Hilangkan bayangan luar agar rapi
+
+    // Tentukan warna latar berdasarkan tema saat ini (Light/Dark mode)
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    const bgColor = isDarkMode ? '#2d3748' : '#ffffff';
+
+    html2canvas(container, {
+        scale: 3, // Resolusi 3x lipat (HD)
+        backgroundColor: bgColor,
+        useCORS: true
+    }).then(canvas => {
+        const link = document.createElement('a');
+        const titleText = document.getElementById('individu-title').innerText;
+        const namaPelanggan = titleText.replace('Buku Besar:', '').trim();
+        const safeName = namaPelanggan ? namaPelanggan.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'pelanggan';
+        
+        link.download = `Buku_Besar_${safeName}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 1.0);
+        link.click();
+        
+        // Kembalikan tampilan semula
+        if (downloadBtn) downloadBtn.style.display = 'inline-block';
+        container.style.boxShadow = originalShadow;
+    });
+}
