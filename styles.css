@@ -144,7 +144,6 @@ footer { position: fixed; bottom: 3px; width: 100%; text-align: center; font-siz
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     border: 1px solid var(--border);
     margin-top: 25px;
-    /* Hilangkan animasi karena html2canvas sering memotret layar saat opacity animasi masih 50% */
 }
 #individu-title {
     font-size: 1.1rem;
@@ -161,16 +160,20 @@ footer { position: fixed; bottom: 3px; width: 100%; text-align: center; font-siz
     -webkit-overflow-scrolling: touch;
 }
 .table-individu {
-    width: 100%;
+    /* KUNCI UTAMA: Membiarkan tabel melebar ke samping sesuai panjang teks */
+    width: max-content; 
+    min-width: 100%;
     border-collapse: collapse;
-    min-width: 600px; /* Lebar minimum diperbesar agar muat tulisan panjang */
 }
 .table-individu th, .table-individu td {
     border-bottom: 1px solid var(--border);
     padding: 12px 14px; 
     font-size: 0.85rem; 
     vertical-align: middle;
-    white-space: nowrap !important; /* Paksa agar teks memanjang ke samping, BUKAN turun ke bawah */
+    
+    /* PAKSA TEKS SATU BARIS LURUS (NO WRAPPING) */
+    white-space: nowrap !important; 
+    word-break: keep-all !important;
 }
 .table-individu th {
     background-color: var(--hover);
