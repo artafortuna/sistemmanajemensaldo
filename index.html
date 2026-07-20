@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arta Fortuna - Saldo Pelanggan</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -55,8 +61,13 @@
                 </div>
             </div>
 
+            <!-- Wadah Buku Besar (ditambahkan tombol Download) -->
             <div id="individu-container" style="display: none;">
-                <h3 id="individu-title">Nama Pelanggan</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid var(--primary); padding-bottom: 5px;">
+                    <h3 id="individu-title" style="margin: 0; border: none; padding: 0;">Nama Pelanggan</h3>
+                    <button class="btn-action" style="background-color: var(--green); color: white;" onclick="downloadBukuBesar()">📸 Download HD</button>
+                </div>
+                
                 <div class="table-individu-wrapper">
                     <table class="table-individu">
                         <thead>
@@ -170,6 +181,24 @@
         </div>
     </div>
 
+    <!-- Library html2canvas untuk Download JPG HD -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker terdaftar sukses:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker gagal mendaftar:', error);
+                    });
+            });
+        }
+    </script>
+    
     <script src="script.js"></script>
 </body>
 </html>
