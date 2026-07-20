@@ -211,9 +211,6 @@ async function filterDashboard() {
             let debit = 0;
             let kredit = 0;
 
-            // Logika Akuntansi (Aset Pribadi):
-            // - Deposit Masuk = DEBIT (Menambah Saldo, warna Hijau)
-            // - Penarikan Keluar = KREDIT (Mengurangi Saldo, warna Merah)
             if (d.jenis === 'Deposit') {
                 debit = d.jumlah;
                 saldoBerjalan += debit;
@@ -276,45 +273,55 @@ window.onload = async () => {
     loadData(); 
 };
 
-// --- FITUR DOWNLOAD BUKU BESAR (JPG HD) - DIPERBAIKI ---
+
+// --- FITUR DOWNLOAD BUKU BESAR (JPG HD) - PERBAIKAN BUG KABUT PUTIH ---
 function downloadBukuBesar() {
     const container = document.getElementById('individu-container');
     const downloadBtn = container.querySelector('button'); 
     const originalShadow = container.style.boxShadow;
     
-    // Simpan posisi scroll saat ini
+    // 1. Simpan posisi layar (scroll) saat ini
     const scrollPos = window.scrollY;
     
-    // Sembunyikan tombol download sementara agar tidak ikut terfoto
+    // 2. Arahkan layar persis ke letak Buku Besar agar tidak terpotong (Scroll Bug)
+    window.scrollTo(0, container.offsetTop - 20);
+    
+    // 3. Sembunyikan tombol download agar hasil rapi
     if (downloadBtn) downloadBtn.style.display = 'none';
-    container.style.boxShadow = 'none'; // Hilangkan bayangan luar agar rapi
+    container.style.boxShadow = 'none'; 
 
-    // Tentukan warna latar berdasarkan tema saat ini (Light/Dark mode)
+    // 4. Pastikan warna kontras, tidak menembus background (Cegah font transparan)
     const isDarkMode = document.body.classList.contains('dark-mode');
     const bgColor = isDarkMode ? '#2d3748' : '#ffffff';
+    const txtColor = isDarkMode ? '#f7fafc' : '#2d3748';
+    
+    const origBg = container.style.backgroundColor;
+    const origColor = container.style.color;
+    container.style.backgroundColor = bgColor;
+    container.style.color = txtColor;
 
-    // FIX KABUT PUTIH: Auto-scroll ke paling atas sebelum dirender
-    window.scrollTo(0, 0);
-
-    html2canvas(container, {
-        scale: 3, // Resolusi 3x lipat (HD)
-        backgroundColor: bgColor,
-        useCORS: true,
-        scrollY: 0,
-        scrollX: 0
-    }).then(canvas => {
-        const link = document.createElement('a');
-        const titleText = document.getElementById('individu-title').innerText;
-        const namaPelanggan = titleText.replace('Buku Besar:', '').trim();
-        const safeName = namaPelanggan ? namaPelanggan.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'pelanggan';
-        
-        link.download = `Buku_Besar_${safeName}.jpg`;
-        link.href = canvas.toDataURL('image/jpeg', 1.0);
-        link.click();
-        
-        // Kembalikan tombol, efek bayangan, dan kembalikan posisi layar (scroll) seperti semula
-        if (downloadBtn) downloadBtn.style.display = 'inline-block';
-        container.style.boxShadow = originalShadow;
-        window.scrollTo(0, scrollPos);
-    });
+    // 5. Beri jeda sejenak (150ms) agar Browser selesai me-render warna dan memproses scroll
+    setTimeout(() => {
+        html2canvas(container, {
+            scale: 2, // DITURUNKAN KE SKALA 2. Skala HD tapi ringan, mencegah tulisan samar/pudar karena HP limit RAM
+            backgroundColor: bgColor,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            const titleText = document.getElementById('individu-title').innerText;
+            const namaPelanggan = titleText.replace('Buku Besar:', '').trim();
+            const safeName = namaPelanggan ? namaPelanggan.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'pelanggan';
+            
+            link.download = `Buku_Besar_${safeName}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 1.0);
+            link.click();
+            
+            // Kembalikan semuanya ke kondisi awal
+            if (downloadBtn) downloadBtn.style.display = 'inline-block';
+            container.style.boxShadow = originalShadow;
+            container.style.backgroundColor = origBg;
+            container.style.color = origColor;
+            window.scrollTo(0, scrollPos); // Kembalikan scroll
+        });
+    }, 150);
 }
