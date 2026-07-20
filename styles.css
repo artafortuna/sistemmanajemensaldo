@@ -144,7 +144,7 @@ footer { position: fixed; bottom: 3px; width: 100%; text-align: center; font-siz
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     border: 1px solid var(--border);
     margin-top: 25px;
-    animation: fadeIn 0.3s ease;
+    /* Hilangkan animasi karena html2canvas sering memotret layar saat opacity animasi masih 50% */
 }
 #individu-title {
     font-size: 1.1rem;
@@ -157,20 +157,20 @@ footer { position: fixed; bottom: 3px; width: 100%; text-align: center; font-siz
 }
 .table-individu-wrapper {
     width: 100%;
-    overflow-x: auto; /* Mengaktifkan scroll horizontal */
+    overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 }
 .table-individu {
     width: 100%;
     border-collapse: collapse;
-    min-width: 500px; /* Lebar minimum agar tulisan tidak berdempetan */
+    min-width: 600px; /* Lebar minimum diperbesar agar muat tulisan panjang */
 }
 .table-individu th, .table-individu td {
     border-bottom: 1px solid var(--border);
-    padding: 10px 12px; /* Diberi ruang bernafas ekstra */
-    font-size: 0.8rem; 
+    padding: 12px 14px; 
+    font-size: 0.85rem; 
     vertical-align: middle;
-    white-space: nowrap; /* MENCEGAH TEXT WRAPPING DI SEMUA KOLOM */
+    white-space: nowrap !important; /* Paksa agar teks memanjang ke samping, BUKAN turun ke bawah */
 }
 .table-individu th {
     background-color: var(--hover);
@@ -183,5 +183,5 @@ footer { position: fixed; bottom: 3px; width: 100%; text-align: center; font-siz
 .table-individu td:nth-child(1) { text-align: center; }
 .table-individu td:nth-child(2) { text-align: right; }
 .table-individu td:nth-child(3) { text-align: right; }
-.table-individu td:nth-child(4) { text-align: right; font-weight: 600;}
+.table-individu td:nth-child(4) { text-align: right; font-weight: 700;}
 .table-individu td:nth-child(5) { text-align: left; }
