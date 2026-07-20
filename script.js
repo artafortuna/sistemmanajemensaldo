@@ -273,24 +273,27 @@ window.onload = async () => {
     loadData(); 
 };
 
-
-// --- FITUR DOWNLOAD BUKU BESAR (JPG HD) - PERBAIKAN BUG KABUT PUTIH ---
+// --- FITUR DOWNLOAD BUKU BESAR (FIX GAMBAR TERPOTONG) ---
 function downloadBukuBesar() {
     const container = document.getElementById('individu-container');
+    const wrapper = container.querySelector('.table-individu-wrapper'); // Tangkap pembungkus tabel
     const downloadBtn = container.querySelector('button'); 
-    const originalShadow = container.style.boxShadow;
     
-    // 1. Simpan posisi layar (scroll) saat ini
+    // Simpan style & posisi layar saat ini
     const scrollPos = window.scrollY;
+    const originalShadow = container.style.boxShadow;
+    const originalOverflow = wrapper.style.overflow;
+    const originalContainerWidth = container.style.width;
+    const originalContainerMinWidth = container.style.minWidth;
     
-    // 2. Arahkan layar persis ke letak Buku Besar agar tidak terpotong (Scroll Bug)
-    window.scrollTo(0, container.offsetTop - 20);
+    // Arahkan layar ke paling atas
+    window.scrollTo(0, 0);
     
-    // 3. Sembunyikan tombol download agar hasil rapi
+    // Sembunyikan tombol & bersihkan shadow
     if (downloadBtn) downloadBtn.style.display = 'none';
     container.style.boxShadow = 'none'; 
 
-    // 4. Pastikan warna kontras, tidak menembus background (Cegah font transparan)
+    // Tentukan warna sesuai Dark/Light mode
     const isDarkMode = document.body.classList.contains('dark-mode');
     const bgColor = isDarkMode ? '#2d3748' : '#ffffff';
     const txtColor = isDarkMode ? '#f7fafc' : '#2d3748';
@@ -300,12 +303,20 @@ function downloadBukuBesar() {
     container.style.backgroundColor = bgColor;
     container.style.color = txtColor;
 
-    // 5. Beri jeda sejenak (150ms) agar Browser selesai me-render warna dan memproses scroll
+    // FIX TERPOTONG: Paksa elemen tabel melebar keluar dari batas layar HP sementara waktu
+    wrapper.style.overflow = 'visible';
+    container.style.width = 'fit-content';
+    // Pastikan kontainer utama membentang selebar isi tabel di dalamnya (+ 30px untuk ruang kosong kiri-kanan)
+    container.style.minWidth = (wrapper.scrollWidth + 30) + 'px'; 
+
+    // Beri jeda 150ms agar browser selesai merender pelebaran tersebut
     setTimeout(() => {
         html2canvas(container, {
-            scale: 2, // DITURUNKAN KE SKALA 2. Skala HD tapi ringan, mencegah tulisan samar/pudar karena HP limit RAM
+            scale: 2, // Tetap skala 2 agar tajam tapi kuat dirender HP
             backgroundColor: bgColor,
-            useCORS: true
+            useCORS: true,
+            windowWidth: container.scrollWidth, // Pancing sistem dengan ukuran asli
+            windowHeight: container.scrollHeight
         }).then(canvas => {
             const link = document.createElement('a');
             const titleText = document.getElementById('individu-title').innerText;
@@ -316,12 +327,15 @@ function downloadBukuBesar() {
             link.href = canvas.toDataURL('image/jpeg', 1.0);
             link.click();
             
-            // Kembalikan semuanya ke kondisi awal
+            // KEMBALIKAN SEMUA PENGATURAN SEPERTI SEMULA
             if (downloadBtn) downloadBtn.style.display = 'inline-block';
             container.style.boxShadow = originalShadow;
             container.style.backgroundColor = origBg;
             container.style.color = origColor;
-            window.scrollTo(0, scrollPos); // Kembalikan scroll
+            wrapper.style.overflow = originalOverflow;
+            container.style.width = originalContainerWidth;
+            container.style.minWidth = originalContainerMinWidth;
+            window.scrollTo(0, scrollPos); // Kembalikan scroll ke posisi pengguna tadi
         });
     }, 150);
 }
