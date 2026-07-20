@@ -276,11 +276,14 @@ window.onload = async () => {
     loadData(); 
 };
 
-// --- FITUR DOWNLOAD BUKU BESAR (JPG HD) ---
+// --- FITUR DOWNLOAD BUKU BESAR (JPG HD) - DIPERBAIKI ---
 function downloadBukuBesar() {
     const container = document.getElementById('individu-container');
     const downloadBtn = container.querySelector('button'); 
     const originalShadow = container.style.boxShadow;
+    
+    // Simpan posisi scroll saat ini
+    const scrollPos = window.scrollY;
     
     // Sembunyikan tombol download sementara agar tidak ikut terfoto
     if (downloadBtn) downloadBtn.style.display = 'none';
@@ -290,10 +293,15 @@ function downloadBukuBesar() {
     const isDarkMode = document.body.classList.contains('dark-mode');
     const bgColor = isDarkMode ? '#2d3748' : '#ffffff';
 
+    // FIX KABUT PUTIH: Auto-scroll ke paling atas sebelum dirender
+    window.scrollTo(0, 0);
+
     html2canvas(container, {
         scale: 3, // Resolusi 3x lipat (HD)
         backgroundColor: bgColor,
-        useCORS: true
+        useCORS: true,
+        scrollY: 0,
+        scrollX: 0
     }).then(canvas => {
         const link = document.createElement('a');
         const titleText = document.getElementById('individu-title').innerText;
@@ -304,8 +312,9 @@ function downloadBukuBesar() {
         link.href = canvas.toDataURL('image/jpeg', 1.0);
         link.click();
         
-        // Kembalikan tampilan semula
+        // Kembalikan tombol, efek bayangan, dan kembalikan posisi layar (scroll) seperti semula
         if (downloadBtn) downloadBtn.style.display = 'inline-block';
         container.style.boxShadow = originalShadow;
+        window.scrollTo(0, scrollPos);
     });
 }
