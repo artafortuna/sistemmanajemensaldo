@@ -87,7 +87,15 @@
         </section>
 
         <section id="page-transaksi" class="page">
-            <h2 class="section-title">💳 Riwayat Deposit & Penarikan</h2>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px;">
+                <h2 class="section-title" style="margin: 0;">💳 Riwayat Transaksi</h2>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-action" style="background-color: var(--blue); color: white;" onclick="exportDataJSON()">📥 Ekspor JSON</button>
+                    <button class="btn-action" style="background-color: var(--primary); color: white;" onclick="document.getElementById('import-file').click()">📤 Impor JSON</button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importDataJSON(event)">
+                </div>
+            </div>
+            
             <div class="table-responsive">
                 <table>
                     <thead>
