@@ -339,3 +339,64 @@ function downloadBukuBesar() {
         });
     }, 150);
 }
+
+// --- FITUR EKSPOR DATA JSON ---
+async function exportDataJSON() {
+    const data = await dbOp.getAll();
+    if (data.length === 0) {
+        showCustomAlert("Tidak ada data transaksi untuk diekspor!");
+        return;
+    }
+    
+    const dataStr = JSON.stringify(data, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    
+    const dateStr = new Date().toISOString().split('T')[0];
+    a.download = `Backup_Saldo_Arta_Fortuna_${dateStr}.json`;
+    
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// --- FITUR IMPOR DATA JSON ---
+function importDataJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        try {
+            const importedData = JSON.parse(e.target.result);
+            
+            if (!Array.isArray(importedData)) {
+                throw new Error("Format file JSON tidak valid. Data harus berupa array.");
+            }
+            
+            let successCount = 0;
+            for (const item of importedData) {
+                // Validasi data sederhana: Pastikan properti wajib ada
+                if (item.id && item.nama && item.jumlah !== undefined) {
+                    await dbOp.put(item);
+                    successCount++;
+                }
+            }
+            
+            showCustomAlert(`Berhasil mengimpor ${successCount} data transaksi!`);
+            loadData(); // Refresh UI setelah impor berhasil
+            
+        } catch (error) {
+            console.error("Gagal mengimpor data:", error);
+            showCustomAlert("Gagal mengimpor data. Pastikan format file JSON valid!");
+        }
+        
+        // Reset input file agar file yang sama bisa dipilih ulang jika perlu
+        event.target.value = ''; 
+    };
+    reader.readAsText(file);
+}
