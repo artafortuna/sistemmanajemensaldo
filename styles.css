@@ -188,3 +188,36 @@ footer { position: fixed; bottom: 3px; width: 100%; text-align: center; font-siz
 .table-individu td:nth-child(3) { text-align: right; }
 .table-individu td:nth-child(4) { text-align: right; font-weight: 700;}
 .table-individu td:nth-child(5) { text-align: left; }
+
+/* ========== RESPONSIVITAS TOMBOL EKSPOR / IMPOR ========== */
+.header-transaksi { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 20px; 
+    flex-wrap: wrap; 
+    gap: 15px; 
+}
+.header-transaksi .section-title { margin: 0; }
+.action-buttons { display: flex; gap: 8px; flex-wrap: wrap; width: auto; }
+.btn-export { background-color: var(--blue); color: white; }
+.btn-import { background-color: var(--primary); color: white; }
+
+/* Khusus Layar HP (Mobile) */
+@media (max-width: 500px) {
+    .header-transaksi { 
+        flex-direction: column; 
+        align-items: flex-start; 
+    }
+    .action-buttons { 
+        width: 100%; 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; /* Membagi tombol sama besar */
+    }
+    .action-buttons .btn-action { 
+        width: 100%; 
+        justify-content: center; 
+        padding: 12px 0; 
+        font-size: 0.9rem;
+    }
+}
