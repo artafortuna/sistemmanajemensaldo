@@ -87,19 +87,14 @@
         </section>
 
         <section id="page-transaksi" class="page">
-    <!-- Wadah Judul & Tombol yang diperbarui agar Mobile Friendly -->
-    <div class="header-transaksi">
-        <h2 class="section-title">💳 Riwayat Transaksi</h2>
-        <div class="action-buttons">
-            <button class="btn-action btn-export" onclick="exportDataJSON()">📥 Ekspor JSON</button>
-            <button class="btn-action btn-import" onclick="document.getElementById('import-file').click()">📤 Impor JSON</button>
-            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importDataJSON(event)">
-        </div>
-    </div>
-    
-    <div class="table-responsive">
-        <table>
-            <!-- Isi tabel tetap sama ... -->
+            <div class="header-transaksi">
+                <h2 class="section-title">💳 Riwayat Transaksi</h2>
+                <div class="action-buttons">
+                    <button class="btn-action btn-export" onclick="exportDataJSON()">📥 Ekspor JSON</button>
+                    <button class="btn-action btn-import" onclick="document.getElementById('import-file').click()">📤 Impor JSON</button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importDataJSON(event)">
+                </div>
+            </div>
             
             <div class="table-responsive">
                 <table>
